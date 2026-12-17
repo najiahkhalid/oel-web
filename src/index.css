@@ -2,6 +2,7 @@
    Use them as Tailwind classes: bg-page, text-ink, text-muted, border-line, bg-accent... */
 @import 'tailwindcss';
 
+/* Calm: off-white paper, dark ink, one green accent. */
 :root {
   color-scheme: light;
   --page: #fbfaf7;
@@ -11,8 +12,14 @@
   --line: #e3e1da;
   --accent: #2f6f5e;
   --on-accent: #ffffff;
+  /* Priorities are only coloured in Play; Calm keeps them neutral. */
+  --low: #5f6864;
+  --medium: #5f6864;
+  --high: #5f6864;
 }
 
+/* Play: deep violet night with neon pink, cyan and gold.
+   Every text colour here is at least 4.5:1 on --page and --surface. */
 :root[data-mode='play'] {
   color-scheme: dark;
   --page: #120b24;
@@ -22,6 +29,9 @@
   --line: #3a2c63;
   --accent: #ff5fa2;
   --on-accent: #1a0b1f;
+  --low: #5eead4;
+  --medium: #fde047;
+  --high: #ff7ab6;
 }
 
 @theme inline {
@@ -32,9 +42,35 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-low: var(--low);
+  --color-medium: var(--medium);
+  --color-high: var(--high);
 }
 
 body {
   background: var(--page);
   color: var(--ink);
+}
+
+/* ---------- Play helpers ---------- */
+
+/* Soft glows of the three neon colours behind the page. Fixed, so they stay put while scrolling. */
+.play-backdrop {
+  background:
+    radial-gradient(60rem 30rem at 10% -10%, color-mix(in srgb, #8b5cf6 28%, transparent), transparent 70%),
+    radial-gradient(40rem 26rem at 100% 10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
+    radial-gradient(40rem 30rem at 50% 110%, color-mix(in srgb, var(--low) 12%, transparent), transparent 70%),
+    var(--page);
+  background-attachment: fixed;
+}
+
+.play-gradient {
+  background-image: linear-gradient(135deg, var(--accent), #c084fc 55%, var(--low));
+}
+
+.play-gradient-text {
+  background-image: linear-gradient(100deg, var(--ink) 10%, #f0abfc 50%, var(--low) 95%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
 }
