@@ -93,6 +93,9 @@ button { cursor: pointer; }
   overflow: hidden;
 }
 html[data-mode="quest"] .aurora { opacity: 1; }
+/* In Calm the blurred blobs are invisible, so stop painting them entirely (keeps Calm fast). */
+html[data-mode="calm"] .aurora { visibility: hidden; transition: opacity .6s var(--ease), visibility 0s linear .6s; }
+html[data-mode="calm"] .blob { animation-play-state: paused; }
 
 .blob {
   position: absolute; border-radius: 50%; filter: blur(70px);
@@ -241,10 +244,48 @@ html[data-mode="quest"] .badges { display: flex; }
 }
 html[data-mode="quest"] .hud-hint { display: block; }
 
+/* Calm HUD: one quiet line, "Today 2/5" plus a hairline progress bar.
+   Level, XP and streak are still tracked, just not shown. */
+html[data-mode="calm"] .hud {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 14px; box-shadow: none; background: transparent;
+}
+html[data-mode="calm"] .hud-stats { display: block; flex: none; }
+html[data-mode="calm"] .hud-stats .stat:not(.stat-progress) { display: none; }
+html[data-mode="calm"] .stat-progress { flex-direction: row; align-items: baseline; gap: 8px; }
+html[data-mode="calm"] .stat-progress .stat-value { font-size: .95rem; font-weight: 600; }
+html[data-mode="calm"] .xp-bar { flex: 1; margin-top: 0; height: 4px; border: 0; }
+
 /* ---------- Composer ----------------------------------------------------- */
 .composer {
-  display: flex; gap: 10px; margin-bottom: 14px;
+  display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
 }
+
+/* Difficulty picker: Quest-only, so Calm keeps just "input + Add". */
+.difficulty {
+  display: none; flex-basis: 100%;
+  align-items: center; gap: 6px; flex-wrap: wrap;
+  margin: 0; padding: 0; border: 0; min-width: 0;
+}
+html[data-mode="quest"] .difficulty { display: flex; }
+.difficulty-label {
+  font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-right: 4px;
+}
+.diff-option { position: relative; cursor: pointer; }
+.diff-option input { position: absolute; opacity: 0; pointer-events: none; }
+.diff-option span {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 999px;
+  font-size: .78rem; font-weight: 600; color: var(--muted);
+  background: var(--surface-2); border: 1px solid var(--line);
+  transition: color .2s, background .2s, border-color .2s, box-shadow .2s, transform .15s var(--ease);
+}
+.diff-option b { font-weight: 700; font-size: .7rem; opacity: .75; }
+.diff-option:hover span { color: var(--text); transform: translateY(-1px); }
+.diff-option input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.diff-easy input:checked + span   { color: #fff; border-color: #35e0c8; background: rgba(53, 224, 200, .2); box-shadow: 0 0 12px rgba(53, 224, 200, .45); }
+.diff-normal input:checked + span { color: #fff; border-color: #ffd166; background: rgba(255, 209, 102, .18); box-shadow: 0 0 12px rgba(255, 209, 102, .4); }
+.diff-hard input:checked + span   { color: #fff; border-color: #ff4fd8; background: rgba(255, 79, 216, .22); box-shadow: 0 0 12px rgba(255, 79, 216, .5); }
 .composer input {
   flex: 1; min-width: 0;
   padding: 13px 16px;
@@ -340,8 +381,10 @@ html[data-mode="quest"] .filter.is-active {
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   transition: transform .25s var(--ease), box-shadow .25s var(--ease), background var(--speed) var(--ease), border-color var(--speed) var(--ease), opacity .3s;
-  animation: taskIn .35s var(--ease) both;
 }
+/* Slide rows in only on first load; later re-renders (ticking, filtering)
+   must not replay it on every row or the whole list flickers. */
+.task-list.is-booting .task { animation: taskIn .35s var(--ease) both; }
 @keyframes taskIn {
   from { opacity: 0; transform: translateY(-6px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -403,14 +446,28 @@ html[data-mode="quest"] .task.is-done .task-text {
   text-decoration-color: #ff4fd8; text-decoration-thickness: 2px;
 }
 
-.task-meta {
-  display: inline-flex; align-items: center; gap: 4px;
-  font-size: .7rem; font-weight: 700; color: #ffd166;
-  padding: 2px 7px; border-radius: 999px;
-  background: rgba(255, 209, 102, .12);
-  border: 1px solid rgba(255, 209, 102, .3);
-  white-space: nowrap; flex: none;
+.task-edit {
+  flex: 1; min-width: 0; padding: 6px 10px; border-radius: 9px;
+  border: 1px solid var(--accent); background: var(--surface); color: var(--text);
+  font-size: .95rem; outline: none;
 }
+
+/* XP chip doubles as a difficulty switch (click to cycle Easy → Normal → Hard). */
+.task-meta {
+  --chip: #ffd166;
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: .7rem; font-weight: 700; color: var(--chip);
+  padding: 2px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--chip) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--chip) 35%, transparent);
+  white-space: nowrap; flex: none;
+  transition: transform .15s var(--ease), box-shadow .2s;
+}
+.task-meta.diff-easy { --chip: #35e0c8; }
+.task-meta.diff-hard { --chip: #ff4fd8; }
+.task-meta:not(:disabled):hover { transform: scale(1.06); box-shadow: 0 0 12px color-mix(in srgb, var(--chip) 50%, transparent); }
+.task-meta:disabled { cursor: default; opacity: .7; }
+.task-meta:focus-visible { outline: 2px solid var(--chip); outline-offset: 2px; }
 html[data-mode="calm"] .task-meta { display: none; }
 
 .task-actions { display: flex; gap: 2px; flex: none; }
@@ -429,6 +486,10 @@ html[data-mode="quest"] .task-btn { display: grid; }
 html[data-mode="calm"] .task-btn.delete { display: grid; opacity: 0; }
 .task:hover .task-btn.delete, .task-btn.delete:focus-visible { opacity: .55; }
 html[data-mode="calm"] .task-btn.delete:hover { opacity: 1; }
+/* Touch screens have no hover, so keep the Calm delete faintly visible there. */
+@media (hover: none) {
+  html[data-mode="calm"] .task-btn.delete { opacity: .45; }
+}
 
 /* Quest-only glow burst on completion */
 .task.just-completed { animation: completePulse .55s var(--ease); }
@@ -474,6 +535,19 @@ html[data-mode="quest"] .toast {
 .confetti {
   position: fixed; inset: 0; z-index: 35; pointer-events: none;
   width: 100%; height: 100%;
+}
+
+/* ---------- Mode switch: circular reveal from the toggle ------------------
+   Uses the View Transitions API (Chrome, Edge, Safari 18+). JS sets
+   --vt-x / --vt-y / --vt-r; browsers without the API fall back to the
+   regular colour transitions above. */
+html.is-switching *, html.is-switching *::before, html.is-switching *::after { transition: none !important; }
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: modeReveal .7s var(--ease); }
+@keyframes modeReveal {
+  from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0)); }
+  to   { clip-path: circle(var(--vt-r, 150%) at var(--vt-x, 50%) var(--vt-y, 0)); }
 }
 
 /* ---------- Responsive --------------------------------------------------- */

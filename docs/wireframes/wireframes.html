@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Twofold — Wireframes</title>
+<style>
+  /* Low-fidelity wireframes: grey boxes, hand-drawn feel, no real styling on purpose. */
+  :root { --ink: #2b2b2b; --mid: #9a9a9a; --soft: #e9e9e6; --paper: #fbfbf8; --note: #d9480f; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 36px 40px 48px; background: #f1f0eb; color: var(--ink);
+    font: 14px/1.4 "Comic Sans MS", "Chalkboard SE", "Marker Felt", cursive;
+  }
+  h1 { margin: 0 0 4px; font-size: 26px; }
+  .sub { margin: 0 0 26px; color: #666; }
+  .row { display: flex; gap: 34px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 34px; }
+  .frame-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .caption { font-weight: 700; font-size: 15px; }
+  .caption small { font-weight: 400; color: #666; }
+  .frame {
+    background: var(--paper); border: 2.5px solid var(--ink); border-radius: 10px;
+    padding: 16px; position: relative; box-shadow: 4px 5px 0 rgba(0,0,0,.12);
+  }
+  .desktop { width: 470px; }
+  .mobile { width: 230px; border-radius: 22px; padding: 22px 12px 18px; }
+  .mobile::before { content: ""; position: absolute; top: 8px; left: 50%; width: 46px; height: 5px; margin-left: -23px; border-radius: 4px; background: var(--ink); }
+  .bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .logo { display: flex; align-items: center; gap: 8px; }
+  .dots { width: 28px; height: 18px; position: relative; }
+  .dots i { position: absolute; top: 0; width: 18px; height: 18px; border: 2px solid var(--ink); border-radius: 50%; }
+  .dots i + i { left: 10px; }
+  .lines { display: flex; flex-direction: column; gap: 4px; }
+  .line { height: 8px; background: var(--mid); border-radius: 4px; }
+  .switch { border: 2px solid var(--ink); border-radius: 999px; padding: 3px 8px; font-size: 11px; display: flex; gap: 6px; align-items: center; }
+  .switch .t { width: 22px; height: 12px; border: 2px solid var(--ink); border-radius: 999px; position: relative; }
+  .switch .t::after { content: ""; position: absolute; top: 1px; left: 1px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+  .switch.on .t::after { left: 11px; }
+  .box { border: 2px solid var(--ink); border-radius: 8px; padding: 8px; margin-bottom: 10px; }
+  .box.dashed { border-style: dashed; }
+  .hstack { display: flex; gap: 8px; align-items: center; }
+  .grow { flex: 1; }
+  .input { border: 2px solid var(--ink); border-radius: 8px; height: 30px; flex: 1; display: flex; align-items: center; padding: 0 8px; color: var(--mid); font-size: 12px; }
+  .btn { border: 2px solid var(--ink); border-radius: 8px; height: 30px; padding: 0 10px; display: grid; place-items: center; font-size: 12px; background: var(--soft); }
+  .btn.dark { background: var(--ink); color: #fff; }
+  .pill { border: 2px solid var(--ink); border-radius: 999px; padding: 1px 8px; font-size: 11px; }
+  .pill.fill { background: var(--soft); }
+  .tabs { display: flex; gap: 4px; border: 2px solid var(--ink); border-radius: 8px; padding: 3px; }
+  .tabs span { padding: 1px 7px; font-size: 11px; border-radius: 5px; }
+  .tabs span:first-child { background: var(--soft); }
+  .task { display: flex; align-items: center; gap: 8px; border: 2px solid var(--ink); border-radius: 8px; padding: 7px 8px; margin-bottom: 6px; }
+  .cb { width: 14px; height: 14px; border: 2px solid var(--ink); border-radius: 3px; flex: none; }
+  .cb.on { background: var(--ink); }
+  .task .line { flex: 1; }
+  .x { font-size: 12px; color: var(--mid); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+  .stats div { font-size: 10px; text-transform: uppercase; }
+  .stats b { display: block; font-size: 15px; }
+  .xp { height: 8px; border: 2px solid var(--ink); border-radius: 6px; margin-bottom: 8px; position: relative; overflow: hidden; }
+  .xp i { position: absolute; inset: 0 55% 0 0; background: repeating-linear-gradient(45deg, var(--ink) 0 3px, transparent 3px 6px); }
+  .badges { display: flex; gap: 5px; flex-wrap: wrap; }
+  .dark-frame { background: #3a3a44; color: #f2f2f2; border-color: #1b1b22; }
+  .dark-frame .line { background: #8a8aa0; }
+  .dark-frame .box, .dark-frame .input, .dark-frame .btn, .dark-frame .pill, .dark-frame .tabs, .dark-frame .task,
+  .dark-frame .cb, .dark-frame .switch, .dark-frame .switch .t, .dark-frame .dots i, .dark-frame .xp { border-color: #f2f2f2; }
+  .dark-frame .switch .t::after, .dark-frame .cb.on { background: #f2f2f2; }
+  .dark-frame .btn, .dark-frame .pill.fill, .dark-frame .tabs span:first-child { background: #55556a; }
+  .dark-frame .xp i { background: repeating-linear-gradient(45deg, #f2f2f2 0 3px, transparent 3px 6px); }
+  .dark-frame .mobile::before, .dark-frame.mobile::before { background: #f2f2f2; }
+  .note {
+    position: absolute; color: var(--note); font-size: 12.5px; width: 150px; line-height: 1.25;
+  }
+  .note::before { content: "↙ "; }
+  .note.r::before { content: "↘ "; }
+  .legend { display: flex; gap: 24px; flex-wrap: wrap; background: #fff; border: 2px dashed var(--ink); border-radius: 10px; padding: 14px 18px; max-width: 1100px; }
+  .legend div { max-width: 330px; }
+  .legend b { display: block; margin-bottom: 4px; }
+  .flow { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .flow .step { border: 2.5px solid var(--ink); border-radius: 10px; padding: 10px 12px; background: var(--paper); width: 190px; font-size: 13px; }
+  .flow .arrow { font-size: 26px; }
+</style>
+</head>
+<body>
+  <h1>Twofold: wireframes</h1>
+  <p class="sub">CS344 Lab 14 · Low-fidelity sketches made before building. One layout skeleton, two skins. Orange notes = design intent.</p>
+
+  <div class="row">
+    <!-- Calm desktop -->
+    <div class="frame-wrap">
+      <div class="caption">A. Calm mode · desktop <small>(Requirement set 1)</small></div>
+      <div class="frame desktop">
+        <div class="bar">
+          <div class="logo"><span class="dots"><i></i><i></i></span><div class="lines" style="width:90px"><div class="line"></div><div class="line" style="width:70%"></div></div></div>
+          <div class="switch">Calm <span class="t"></span> Quest</div>
+        </div>
+        <div class="box hstack"><span style="font-size:11px">TODAY 2/5</span><div class="xp grow" style="margin:0;height:5px"><i></i></div></div>
+        <div class="hstack" style="margin-bottom:10px"><div class="input">Add a task…</div><div class="btn dark">+ Add</div></div>
+        <div class="hstack" style="justify-content:space-between;margin-bottom:10px"><div class="tabs"><span>All</span><span>Active</span><span>Done</span></div><span class="pill">Clear done</span></div>
+        <div class="task"><span class="cb"></span><div class="line"></div></div>
+        <div class="task"><span class="cb on"></span><div class="line" style="background:var(--soft)"></div><span class="x">✕</span></div>
+        <div class="task"><span class="cb"></span><div class="line" style="max-width:60%"></div></div>
+        <div class="task"><span class="cb"></span><div class="line" style="max-width:75%"></div></div>
+      </div>
+    </div>
+
+    <div style="width:200px;position:relative;align-self:stretch">
+      <div class="note" style="top:46px;left:0">Mode switch: the only extra control in the header. A real on/off switch.</div>
+      <div class="note" style="top:118px;left:0">Calm progress = one line, "today" only. Level / XP / streak still tracked, hidden.</div>
+      <div class="note" style="top:206px;left:0">Composer: input + one button. No difficulty picker.</div>
+      <div class="note" style="top:296px;left:0">Rows: checkbox + text only. Delete appears on hover (always faint on touch).</div>
+    </div>
+
+    <!-- Quest desktop -->
+    <div class="frame-wrap">
+      <div class="caption">B. Quest mode · desktop <small>(Requirement set 2)</small></div>
+      <div class="frame desktop dark-frame">
+        <div class="bar">
+          <div class="logo"><span class="dots"><i></i><i></i></span><div class="lines" style="width:90px"><div class="line"></div><div class="line" style="width:70%"></div></div></div>
+          <div class="switch on">Calm <span class="t"></span> Quest</div>
+        </div>
+        <div class="box">
+          <div class="stats"><div>Level<b>3</b></div><div>XP<b>240</b></div><div>Streak<b>2d</b></div><div>Today<b>2/5</b></div></div>
+          <div class="xp"><i></i></div>
+          <div class="badges"><span class="pill fill">🌱 First</span><span class="pill fill">⚡ ×5</span><span class="pill">🔥 ×10</span><span class="pill">💎 Boss</span><span class="pill">🏆 Day</span></div>
+        </div>
+        <div class="hstack" style="margin-bottom:6px"><div class="input">Add a quest…</div><div class="btn">+ Add</div></div>
+        <div class="hstack" style="margin-bottom:10px;font-size:11px">DIFFICULTY <span class="pill">Easy 10</span><span class="pill fill">Normal 25</span><span class="pill">Hard 50</span></div>
+        <div class="hstack" style="justify-content:space-between;margin-bottom:10px"><div class="tabs"><span>All</span><span>Active</span><span>Done</span></div><span class="pill">Clear done</span></div>
+        <div class="task"><span class="cb"></span><div class="line"></div><span class="pill">+50</span><span class="x">✎ ✕</span></div>
+        <div class="task"><span class="cb on"></span><div class="line" style="opacity:.5"></div><span class="pill">+25</span><span class="x">✎ ✕</span></div>
+        <div class="task"><span class="cb"></span><div class="line" style="max-width:60%"></div><span class="pill">+10</span><span class="x">✎ ✕</span></div>
+      </div>
+    </div>
+
+    <div style="width:170px;position:relative;align-self:stretch">
+      <div class="note r" style="top:90px;left:0">HUD grows: level, XP bar, streak, badges, hint line.</div>
+      <div class="note r" style="top:212px;left:0">Extra controls appear: difficulty picker, XP chip (click to cycle), edit + delete.</div>
+      <div class="note r" style="top:318px;left:0">Background: animated aurora. Ticking = pulse, confetti, "+XP" toast.</div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="frame-wrap">
+      <div class="caption">C. Calm · mobile 390px</div>
+      <div class="frame mobile">
+        <div class="bar"><span class="dots"><i></i><i></i></span><div class="switch" style="font-size:9px">Calm <span class="t"></span></div></div>
+        <div class="box hstack" style="padding:5px"><span style="font-size:9px">TODAY 1/4</span><div class="xp grow" style="margin:0;height:5px"><i></i></div></div>
+        <div class="hstack" style="margin-bottom:8px"><div class="input" style="height:26px">Add…</div><div class="btn dark" style="height:26px">+</div></div>
+        <div class="tabs" style="margin-bottom:8px"><span>All</span><span>Active</span><span>Done</span></div>
+        <div class="task"><span class="cb"></span><div class="line"></div><span class="x">✕</span></div>
+        <div class="task"><span class="cb on"></span><div class="line" style="background:var(--soft)"></div><span class="x">✕</span></div>
+        <div class="task"><span class="cb"></span><div class="line" style="max-width:60%"></div><span class="x">✕</span></div>
+      </div>
+    </div>
+
+    <div class="frame-wrap">
+      <div class="caption">D. Quest · mobile 390px</div>
+      <div class="frame mobile dark-frame">
+        <div class="bar"><span class="dots"><i></i><i></i></span><div class="switch on" style="font-size:9px"><span class="t"></span> Quest</div></div>
+        <div class="box" style="padding:6px">
+          <div class="stats" style="gap:2px"><div>Lvl<b>3</b></div><div>XP<b>240</b></div><div>Strk<b>2</b></div><div>Day<b>1/4</b></div></div>
+          <div class="xp"><i></i></div>
+          <div class="badges"><span class="pill fill">🌱</span><span class="pill fill">⚡</span><span class="pill">🔥</span><span class="pill">💎</span></div>
+        </div>
+        <div class="hstack" style="margin-bottom:6px"><div class="input" style="height:26px">Add…</div><div class="btn" style="height:26px">+</div></div>
+        <div class="hstack" style="margin-bottom:8px;gap:4px"><span class="pill">Easy</span><span class="pill fill">Norm</span><span class="pill">Hard</span></div>
+        <div class="task"><span class="cb"></span><div class="line"></div><span class="pill">+25</span></div>
+        <div class="task"><span class="cb on"></span><div class="line" style="opacity:.5"></div><span class="pill">+10</span></div>
+      </div>
+    </div>
+
+    <div class="frame-wrap" style="max-width:560px">
+      <div class="caption">E. Interaction flow: switching moods</div>
+      <div class="flow">
+        <div class="step"><b>1. Opens in Calm</b><br>Light, quiet. User adds and ticks tasks; XP is counted silently.</div>
+        <div class="arrow">→</div>
+        <div class="step"><b>2. Taps the switch</b><br>New theme spreads out in a circle from the switch (View Transitions API).</div>
+        <div class="arrow">→</div>
+        <div class="step"><b>3. Quest board</b><br>Same tasks, now with the XP already earned, badges, difficulty, confetti.</div>
+        <div class="arrow">→</div>
+        <div class="step"><b>4. Choice remembered</b><br>Saved in localStorage; the next visit opens in the last mode with no flash.</div>
+      </div>
+      <div class="legend" style="margin-top:18px">
+        <div><b>Shared skeleton</b>Header · progress · composer · filters · list · footer. Same HTML in both modes.</div>
+        <div><b>Swapped skin</b>Colour tokens, motion, copy, and which game elements are visible.</div>
+        <div><b>Never forks</b>Data and actions are identical, so switching never loses work.</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -36,16 +36,29 @@ testing, review._
 
 ---
 
-## Third group member — _name / GitHub username_
+## Zeeshan Haider Awan — **zeeshanhxider** (GitHub)
 
-**Contribution:** _To be completed by the team._
+**Contribution:** Design process, review and bug fixing, gamification and UX improvements,
+browser testing, and the description document.
 
-| Area | Work done | Files / evidence |
+| Area | Work done | Files |
 | --- | --- | --- |
-| _TBD_ | _TBD_ | _TBD_ |
+| Wireframes | Low-fidelity wireframes for Calm and Quest on desktop and mobile, plus the mode-switch interaction flow | `docs/wireframes/wireframes.html`, `docs/wireframes/wireframes.png` |
+| Code review & bug fixes | Found and fixed: XP lost when clearing/deleting finished tasks; completion pulse never showing (row re-rendered before the animation); "+XP" toast overwriting the perfect-day toast; streak never resetting after a missed day; Calm delete button invisible on touch screens; whole list replaying its slide-in on every tick; hidden aurora animating in Calm; Quest tagline never swapping; light flash on reload in Quest | `js/app.js`, `css/styles.css`, `index.html` |
+| Calm mode refinement | Calm progress panel reduced to a single "Today 2/5" line with a hairline bar (level/XP/streak still tracked silently), to better meet "minimal text, few elements" | `css/styles.css`, `js/app.js` |
+| Gamification features | Quest difficulty (Easy 10 / Normal 25 / Hard 50 XP) with a picker and clickable XP chips, banked XP model, new "Boss slayer" badge, level-up and badge-unlock celebrations, queued reward toasts, confetti from the ticked row | `js/app.js`, `css/styles.css`, `index.html` |
+| Mode switch transition | Circular reveal from the toggle using the View Transitions API, with fallback and reduced-motion support | `js/app.js`, `css/styles.css` |
+| Testing | Automated Playwright test, 38 checks on desktop and a 390 px touch phone, all passing; screenshots for the report | `tests/e2e_test.py`, `docs/screenshots/` |
+| Documentation | Updated README and design rationale; wrote the lab description document (report) | `README.md`, `docs/DESIGN.md`, report `.docx` |
+
+**Participation:** Reviewed the first version against both requirement sets, then fixed the
+defects and added features on the `zeeshan/improvements` branch. Verified everything in a real
+browser and prepared the report and submission package for the team.
 
 ---
 
 ## Shared responsibilities
 
-- _TBD: final review, LMS zip packaging (Name – Registration No. – Section), demo/presentation._
+- Final review of the app and report by all three members.
+- LMS zip packaging (Name – Registration No. – Section): prepared by Zeeshan Haider Awan.
+- _TBD: demo/presentation._

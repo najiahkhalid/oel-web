@@ -19,7 +19,8 @@ complete skins:
 | --- | --- | --- |
 | Mood | Paper-like, quiet | Arcade-like, alive |
 | Palette | Warm off-white, charcoal accent | Deep indigo, neon magenta/violet/teal |
-| Controls visible | Checkbox, subtle delete, add, filters | + XP chips, edit/delete buttons, badges, reward feedback |
+| Progress | One line: "Today 2/5" + hairline bar | Level, XP, streak, today, XP bar, badges, hint |
+| Controls visible | Checkbox, subtle delete, add, filters | + difficulty picker, clickable XP chips, edit/delete buttons, reward feedback |
 | Motion | Standard state transitions only | Aurora drift, shimmer XP bar, pulse on completion, confetti |
 | Text | Minimal | Playful quest copy ("quests", "perfect day", "loot") |
 
@@ -33,7 +34,11 @@ complete skins:
 3. **The game layer is progressive enhancement.** XP, levels, streaks and badges are computed
    from the same completion events in both modes, but Calm stays visually silent. A user can work
    quietly all day and then flip to Quest to see the reward.
-4. **The toggle is discoverable and accessible.** It is a real `role="switch"` button with
+4. **Even the switch is a moment.** Changing mode paints the new theme outward in a circle from
+   the toggle (View Transitions API). Calm users see a quick, purposeful reveal; Quest users get
+   a little spectacle. Browsers without the API fall back to the normal colour transition, and
+   users who prefer reduced motion get an instant switch.
+5. **The toggle is discoverable and accessible.** It is a real `role="switch"` button with
    `aria-checked`, keyboard operable and labelled. A small tagline and the example tasks invite
    first-time users to try it.
 
@@ -53,15 +58,20 @@ complete skins:
 
 | Element | Rule |
 | --- | --- |
-| XP | +25 per completed task |
+| XP | Easy +10, Normal +25, Hard +50 per completed task (Calm tasks are Normal) |
 | Level | `floor(XP / 100) + 1`, with a progress bar to the next level |
 | Perfect day | +40 bonus XP when every task on the list is completed in one day |
-| Streak | Increments when a perfect day happens on consecutive calendar days |
-| Badges | First step (1 completion), Momentum ×5, Unstoppable ×10, Perfect day, 3-day streak |
+| Streak | Increments when a perfect day happens on consecutive calendar days; resets to 0 when a day is missed |
+| Badges | First step (1 completion), Momentum ×5, Unstoppable ×10, Boss slayer (3 hard quests), Perfect day, 3-day streak |
+| Feedback | Quest only: `+XP` toast, row pulse, confetti from the ticked row; bigger bursts and toasts for perfect day, level up and each new badge, queued so none overwrite each other |
 
 Design safeguards:
 
-- Unchecking a task removes its 25 XP but never double-awards a perfect-day bonus on re-check.
+- Unchecking a task removes exactly the XP it gave, and a perfect-day bonus is never awarded twice.
+- XP is banked when a task is completed, so "Clear done" or deleting a finished task keeps the
+  reward. Only "Reset progress" removes it.
+- Difficulty can be changed only while a task is open, so it cannot be raised after the fact for
+  more XP.
 - Confetti is drawn on a single canvas, only in Quest mode, and skipped entirely when the user
   prefers reduced motion.
 - Progress can be reset from the footer (with confirmation).
@@ -75,3 +85,23 @@ Design safeguards:
 - `prefers-reduced-motion: reduce` disables animations, shimmer and confetti.
 - No frameworks, bundlers, or runtime dependencies; `localStorage` reads are wrapped in
   `try/catch` so private-mode or full storage cannot crash the app.
+- Calm mode pauses and hides the background animation (`visibility: hidden`), so the minimal
+  skin costs no GPU work even though the Quest layer is still in the page.
+- An inline script in `<head>` applies a saved Quest preference before first paint, so returning
+  Quest users never see a light flash.
+
+## Process: wireframes first
+
+Before building, the layout was sketched as low-fidelity wireframes (see
+[`wireframes/wireframes.png`](wireframes/wireframes.png), source in `wireframes/wireframes.html`):
+Calm and Quest on desktop, both on a 390 px phone, and the mode-switch flow. The sketches fixed the
+key decision early: one shared skeleton (header, progress, composer, filters, list, footer) whose
+skin and visible game elements change, rather than two separate screens.
+
+## Testing
+
+An automated Playwright run (Chromium, desktop 1280×860 and mobile 390×844 with touch) checks 38
+behaviours, all passing: Calm defaults and hidden game elements, XP per difficulty, untick
+reversal, banked XP after clearing, perfect-day bonus and streak, stale-streak reset, level and
+badge unlocks, mode persistence, tagline and placeholder swap, migration of old saved data, inline
+editing, visible delete on touch screens, no horizontal overflow at 390 px, and zero console errors.

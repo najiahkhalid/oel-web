@@ -17,13 +17,19 @@ so neither preference is compromised and nothing is duplicated.
 ## Features
 
 - **Two reconciled modes** via an accessible switch (`role="switch"`); the choice is remembered.
-- **Calm mode** — warm off-white surface, one accent colour, text-only tasks, quiet transitions.
+- **Calm mode** — warm off-white surface, one accent colour, text-only tasks, quiet transitions,
+  and a single "Today 2/5" progress line instead of the full game HUD.
 - **Quest mode** — animated aurora background, neon glass cards, XP bar, level, daily streak,
-  badges, `+25 XP` reward chips, completion pulse, canvas confetti, edit/delete controls.
+  six badges, a difficulty picker (Easy 10 / Normal 25 / Hard 50 XP), clickable XP chips,
+  completion pulse, canvas confetti, level-up and badge-unlock toasts, edit/delete controls.
+- **Circular mode reveal** — switching modes paints the new theme outward from the toggle using
+  the View Transitions API (falls back to a colour cross-fade in older browsers).
 - **Task management** — add, complete, edit (button or double-click), delete, filter
   (All / Active / Done), clear completed, reset progress.
-- **Gamification** — 25 XP per completed task, 100 XP per level, perfect-day bonus (+40 XP),
-  daily streak, five badges (First step, Momentum ×5, Unstoppable ×10, Perfect day, 3-day streak).
+- **Gamification** — 10 / 25 / 50 XP per completed task by difficulty, 100 XP per level,
+  perfect-day bonus (+40 XP), daily streak that resets after a missed day, six badges (First step,
+  Momentum ×5, Unstoppable ×10, Boss slayer = 3 hard quests, Perfect day, 3-day streak). Earned XP
+  is banked, so clearing finished tasks never takes rewards away.
 - **Offline & private** — plain HTML/CSS/JS, zero build step, no dependencies to install,
   all data stored in `localStorage`.
 - **Responsive** — optimised for mobile down to 320 px and scales cleanly to desktop.
@@ -43,6 +49,18 @@ python -m http.server 8765
 # then visit http://localhost:8765
 ```
 
+## Screenshots
+
+| Calm (desktop) | Quest (desktop) |
+| --- | --- |
+| ![Calm mode](docs/screenshots/calm-desktop.png) | ![Quest mode](docs/screenshots/quest-desktop.png) |
+
+| Calm (mobile) | Quest (mobile) |
+| --- | --- |
+| <img src="docs/screenshots/calm-mobile.png" width="260" alt="Calm mode on mobile"> | <img src="docs/screenshots/quest-mobile.png" width="260" alt="Quest mode on mobile"> |
+
+Wireframes: [`docs/wireframes/wireframes.png`](docs/wireframes/wireframes.png)
+
 ## Project structure
 
 ```
@@ -54,7 +72,9 @@ oel-web/
 │   └── app.js          # State, persistence, rendering, XP/badge engine, confetti
 ├── docs/
 │   ├── DESIGN.md       # Design rationale and how the conflicting requirements were reconciled
-│   └── CONTRIBUTIONS.md# Individual contribution record (for the lab report)
+│   ├── CONTRIBUTIONS.md# Individual contribution record (for the lab report)
+│   ├── wireframes/     # Low-fidelity wireframes (HTML source + PNG export)
+│   └── screenshots/    # Calm / Quest, desktop / mobile screenshots
 └── README.md
 ```
 
@@ -69,8 +89,9 @@ oel-web/
 3. **Gamification that stays calm.** Progress (level, XP, streak, today's count) is always tracked
    silently so switching to Quest feels rewarding immediately, but Calm hides badges, reward chips,
    animation and extra controls.
-4. **Performance as a feature.** No frameworks, no build, ~15 KB of hand-written code plus two
-   font families; the first paint is a single HTML file and one stylesheet.
+4. **Performance as a feature.** No frameworks, no build, ~50 KB of hand-written, unminified code
+   plus two font families; the first paint is a single HTML file and one stylesheet. Calm mode
+   pauses the hidden background animation so it costs nothing.
 
 See [`docs/DESIGN.md`](docs/DESIGN.md) for the full rationale and [`docs/CONTRIBUTIONS.md`](docs/CONTRIBUTIONS.md)
 for who did what.
@@ -84,5 +105,5 @@ so each member's work is clearly documented.
 ## Tech
 
 HTML5 · CSS3 (custom properties, grid/flexbox, `prefers-reduced-motion`, `color-mix`) ·
-Vanilla JavaScript (ES2020+, no dependencies) · Canvas 2D confetti · `localStorage` ·
+Vanilla JavaScript (ES2020+, no dependencies) · View Transitions API · Canvas 2D confetti · `localStorage` ·
 Google Fonts (Inter, Space Grotesk).

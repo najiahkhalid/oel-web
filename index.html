@@ -6,6 +6,10 @@
   <meta name="description" content="Dual-mode task list: a calm, minimal list by day, a vibrant quest board by night." />
   <meta name="theme-color" content="#f7f7f5" />
   <title>Twofold — Tasks</title>
+  <script>
+    /* Apply the saved mode before first paint so Quest users never see a light flash. */
+    try { if (localStorage.getItem("twofold.mode.v1") === "quest") document.documentElement.dataset.mode = "quest"; } catch (e) {}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -61,7 +65,7 @@
         <span id="xpFill" class="xp-fill"></span>
       </div>
       <div id="badges" class="badges" aria-label="Badges"></div>
-      <p id="hudHint" class="hud-hint">Complete tasks to earn XP. Switch to Quest mode for the full game feel.</p>
+      <p id="hudHint" class="hud-hint">Complete quests to earn XP. Harder quests are worth more.</p>
     </section>
 
     <main>
@@ -71,6 +75,13 @@
         <button class="btn btn-primary" type="submit">
           <span aria-hidden="true">+</span> <span>Add</span>
         </button>
+        <fieldset class="difficulty">
+          <legend class="sr-only">Quest difficulty</legend>
+          <span class="difficulty-label" aria-hidden="true">Difficulty</span>
+          <label class="diff-option diff-easy"><input type="radio" name="difficulty" value="easy" /><span>Easy <b>10</b></span></label>
+          <label class="diff-option diff-normal"><input type="radio" name="difficulty" value="normal" checked /><span>Normal <b>25</b></span></label>
+          <label class="diff-option diff-hard"><input type="radio" name="difficulty" value="hard" /><span>Hard <b>50</b></span></label>
+        </fieldset>
       </form>
 
       <div class="toolbar">
@@ -100,6 +111,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
 
-  <script src="js/app.js"></script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>
