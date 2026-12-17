@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { MAX_TITLE_LENGTH } from '../context/taskData.js'
 import { xpForPriority } from '../game/gameLogic.js'
@@ -16,8 +17,10 @@ function LockIcon() {
   )
 }
 
-export default function PlayTaskItem({ task, onToggle, onEdit, onDelete }) {
+// `ref` is passed through so AnimatePresence can measure the row as it leaves.
+export default function PlayTaskItem({ ref, task, onToggle, onEdit, onDelete }) {
   const [draft, setDraft] = useState(null) // null means "not editing"
+  const [reward, setReward] = useState(null) // the "+XP" that floats up on a first completion
   const editButtonRef = useRef(null)
   const returnFocus = useRef(false)
   const editing = draft !== null
@@ -31,6 +34,11 @@ export default function PlayTaskItem({ task, onToggle, onEdit, onDelete }) {
       editButtonRef.current?.focus()
     }
   }, [editing])
+
+  function handleToggle() {
+    if (!task.done && !task.xpAwarded) setReward(Date.now())
+    onToggle(task.id)
+  }
 
   function startEditing() {
     setDraft(task.title)
@@ -55,7 +63,13 @@ export default function PlayTaskItem({ task, onToggle, onEdit, onDelete }) {
   }
 
   return (
-    <li
+    <motion.li
+      ref={ref}
+      layout
+      initial={{ opacity: 0, y: -12, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, x: 48, scale: 0.95, transition: { duration: 0.22 } }}
+      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
       data-done={task.done}
       className={`group relative flex items-start gap-2 overflow-hidden rounded-2xl border p-2 pr-1 transition-colors ${
         task.done ? 'border-line/60 bg-page/40' : 'border-line bg-page/70 hover:border-accent/50'
@@ -67,15 +81,18 @@ export default function PlayTaskItem({ task, onToggle, onEdit, onDelete }) {
         <input
           type="checkbox"
           checked={task.done}
-          onChange={() => onToggle(task.id)}
+          onChange={handleToggle}
           aria-label={task.title}
           className="peer sr-only"
         />
-        <span className="grid size-7 place-items-center rounded-lg border-2 border-muted text-transparent transition-colors peer-checked:border-transparent peer-checked:bg-linear-to-br peer-checked:from-cyan-300 peer-checked:to-accent peer-checked:text-on-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+        <motion.span
+          animate={{ scale: task.done ? [1, 1.3, 1] : 1, rotate: task.done ? [0, -8, 0] : 0 }}
+          transition={{ duration: 0.35 }}
+          className="grid size-7 place-items-center rounded-lg border-2 border-muted text-transparent transition-colors peer-checked:border-transparent peer-checked:bg-linear-to-br peer-checked:from-cyan-300 peer-checked:to-accent peer-checked:text-on-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
           <svg viewBox="0 0 20 20" className="size-4" aria-hidden="true">
             <path d="M5 10.5l3.5 3.5L15 7" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-        </span>
+        </motion.span>
       </label>
 
       <div className="min-w-0 flex-1 py-1">
@@ -102,7 +119,7 @@ export default function PlayTaskItem({ task, onToggle, onEdit, onDelete }) {
         <div className="mt-1 flex flex-wrap items-center gap-1.5 px-2">
           {locked ? (
             <span
-              className={`inline-flex min-h-7 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold opacity-70 ${priorityStyles[task.priority].chip}`}
+              className={`inline-flex min-h-7 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold opacity-85 ${priorityStyles[task.priority].chip}`}
               title="Priority is fixed once XP has been earned"
             >
               <LockIcon />
@@ -151,6 +168,22 @@ export default function PlayTaskItem({ task, onToggle, onEdit, onDelete }) {
           </svg>
         </button>
       </div>
-    </li>
+
+      <AnimatePresence>
+        {reward && (
+          <motion.span
+            key={reward}
+            aria-hidden="true"
+            initial={{ opacity: 0, y: 6, scale: 0.8 }}
+            animate={{ opacity: [0, 1, 1, 0], y: -34, scale: 1.1 }}
+            transition={{ duration: 1.1, ease: 'easeOut' }}
+            onAnimationComplete={() => setReward(null)}
+            className="pointer-events-none absolute right-24 bottom-3 rounded-full bg-medium px-2.5 py-0.5 text-sm font-black text-on-accent shadow-[0_0_18px_-2px_var(--medium)]"
+          >
+            +{xp} XP
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </motion.li>
   )
 }
