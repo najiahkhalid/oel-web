@@ -1,8 +1,10 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import ModeToggle from '../components/ModeToggle.jsx'
 import { useTasks } from '../context/useTasks.js'
 import BadgeShelf from './BadgeShelf.jsx'
 import Celebration from './Celebration.jsx'
+import FilterBar from './FilterBar.jsx'
+import { filterTasks } from './filters.js'
 import PlayAddTask from './PlayAddTask.jsx'
 import PlayTaskItem from './PlayTaskItem.jsx'
 import QuietXpSummary from './QuietXpSummary.jsx'
@@ -17,9 +19,17 @@ function getSummary(tasks) {
   return `${left} ${left === 1 ? 'quest' : 'quests'} to go`
 }
 
+const FILTER_EMPTY = {
+  all: 'No quests here.',
+  active: 'No active quests. Everything is cleared, nice work!',
+  done: 'Nothing completed yet. Tick a quest to collect its XP.',
+}
+
 export default function PlayView() {
   const { tasks, toggleTask, editTask, deleteTask } = useTasks()
   const questsHeadingRef = useRef(null)
+  const [filter, setFilter] = useState('all')
+  const visible = filterTasks(tasks, filter)
 
   function handleDelete(id) {
     deleteTask(id)
@@ -64,11 +74,20 @@ export default function PlayView() {
               <p className="mt-1 text-sm text-muted">Add a quest above. High priority quests are worth 30 XP.</p>
             </div>
           ) : (
-            <ul className="space-y-2">
-              {tasks.map((task) => (
-                <PlayTaskItem key={task.id} task={task} onToggle={toggleTask} onEdit={editTask} onDelete={handleDelete} />
-              ))}
-            </ul>
+            <>
+              <FilterBar tasks={tasks} value={filter} onChange={setFilter} />
+              {visible.length === 0 ? (
+                <p className="rounded-2xl border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
+                  {FILTER_EMPTY[filter]}
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {visible.map((task) => (
+                    <PlayTaskItem key={task.id} task={task} onToggle={toggleTask} onEdit={editTask} onDelete={handleDelete} />
+                  ))}
+                </ul>
+              )}
+            </>
           )}
         </section>
 
