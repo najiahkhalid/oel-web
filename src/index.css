@@ -1,0 +1,40 @@
+/* Owner: Zeeshan. Colours for both modes live here.
+   Use them as Tailwind classes: bg-page, text-ink, text-muted, border-line, bg-accent... */
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light;
+  --page: #fbfaf7;
+  --surface: #ffffff;
+  --ink: #1f2523;
+  --muted: #5f6864;
+  --line: #e3e1da;
+  --accent: #2f6f5e;
+  --on-accent: #ffffff;
+}
+
+:root[data-mode='play'] {
+  color-scheme: dark;
+  --page: #120b24;
+  --surface: #1f1539;
+  --ink: #f6f2ff;
+  --muted: #b5a9d6;
+  --line: #3a2c63;
+  --accent: #ff5fa2;
+  --on-accent: #1a0b1f;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+}
