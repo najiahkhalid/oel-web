@@ -52,6 +52,15 @@ body {
   color: var(--ink);
 }
 
+/* ---------- Mode switch ----------
+   ModeContext animates a growing circle on the new view (circular reveal).
+   Turn off the browser's default cross-fade so only the circle moves. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 /* ---------- Play helpers ---------- */
 
 /* Soft glows of the three neon colours behind the page. Fixed, so they stay put while scrolling. */
