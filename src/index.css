@@ -61,6 +61,27 @@ body {
   mix-blend-mode: normal;
 }
 
+/* Momentum nudge: a soft ring that breathes out from the Play button a few times, then stops. */
+.mode-nudge {
+  animation: mode-nudge 1.8s ease-out 4;
+}
+
+@keyframes mode-nudge {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-nudge {
+    animation: none;
+  }
+}
+
 /* ---------- Play helpers ---------- */
 
 /* Soft glows of the three neon colours behind the page. Fixed, so they stay put while scrolling. */
