@@ -2,13 +2,13 @@
 
 `main` now holds the React version of our lab. Najiah's part (project setup, task logic, Calm mode) is finished. Play mode and the game features are placeholders waiting for you.
 
-**Why React?** The rubric gives marks for using a modern tool or framework. Your earlier plain JavaScript versions were removed from `main`, but the code is still available and much of it can be reused. Each section below says which parts.
+We are using React, Vite and Tailwind because the rubric gives marks for using a modern tool or framework. Please build your part fresh on top of this setup.
 
 You can both start now and work at the same time. The full plan is in [PLAN.md](PLAN.md).
 
 ## Start here
 
-Needs Node 22.12 or newer. Commit or back up any unfinished local work first.
+Needs Node 22.12 or newer.
 
 ```bash
 git switch main
@@ -22,16 +22,6 @@ Create your branch: Zeeshan uses `feature/play-mode`, Bilal uses `feature/gamifi
 ```bash
 git switch -c feature/your-branch
 ```
-
-To get your earlier code (one branch contains both versions):
-
-```bash
-git fetch origin pull/1/head:old-version
-git show old-version:js/app.js
-git show old-version:css/styles.css
-```
-
-Copy the ideas and functions you need. Do not merge `old-version`, because it would bring the old app back.
 
 ## What you can already use
 
@@ -54,16 +44,20 @@ editTask(task.id, { priority: 'low' })  // title, priority, or both
 
 ## Zeeshan: Play mode and the switch
 
-| File | What to do | Reuse from `old-version` |
-|---|---|---|
-| `src/context/ModeContext.jsx` | Remember the mode after a refresh; run the circular reveal | `switchMode()` |
-| `src/components/ModeToggle.jsx` | Better button; gentle pulse after 3 completions in Calm | The toggle in `index.html` |
-| `src/index.css` | Final Play colours and the reveal animation | Quest colours, `modeReveal` |
-| `src/play/PlayView.jsx` | Page layout; Bilal's components are already placed in it | Quest layout |
-| `src/play/PlayTaskItem.jsx` (new) | Animated task row: complete, edit, delete, change priority | `cycleDifficulty()` |
-| `src/play/FilterBar.jsx` (new) | All / active / done | Filter buttons |
+| File | What to build |
+|---|---|
+| `src/context/ModeContext.jsx` | Remember the mode after a refresh. Run the circular reveal when the mode changes |
+| `src/components/ModeToggle.jsx` | A clear Calm / Play button. It pulses gently after 3 completions in Calm, but never switches by itself |
+| `src/index.css` | Final Play colours (starter ones are there) and the reveal animation |
+| `src/play/PlayView.jsx` | Page layout: header, add-task form with low / medium / high buttons, filters and list. Bilal's components are already placed in it |
+| `src/play/PlayTaskItem.jsx` (new) | Animated task row: complete, edit, delete, change priority |
+| `src/play/FilterBar.jsx` (new) | All / active / done buttons |
 
-Also yours: the Play wireframe (your `docs/wireframes/` files can be adapted) and your report sections in `docs/report/zeeshan.md`.
+**Suggested order:** saved mode, Play layout and list, filters, animations, then the circular reveal and pulse.
+
+**How the circular reveal works:** find the centre of the toggle button, call `document.startViewTransition` to change the mode, then animate the new page's `clip-path` from `circle(0)` to a circle that covers the screen. Switch instantly if the browser does not support it or the user prefers reduced motion.
+
+Also yours: a wireframe of Play mode and the switch in `docs/wireframes/`, and your report sections in `docs/report/zeeshan.md`.
 
 **Tips**
 - To remember the mode, use `useLocalStorage(key, clean)` from `src/hooks/`. The `clean` function must return `'calm'` or `'play'` for any input.
@@ -74,18 +68,22 @@ Also yours: the Play wireframe (your `docs/wireframes/` files can be adapted) an
 
 ## Bilal: gamification and quality
 
-| File | What to do | Reuse from `old-version` |
-|---|---|---|
-| `src/game/gameLogic.js` | `applyCompletion` and `getLevel`. **Do this first:** XP stays at 0 until it is done | XP, streak and `BADGES` code |
-| `src/game/gameLogic.test.js` (new) | Tests for XP, levels, streaks and badges | Cases from `tests/e2e_test.py` |
-| `src/play/StatsPanel.jsx` | XP bar, level, streak | `.hud` in `index.html` |
-| `src/play/BadgeShelf.jsx` | Earned and locked badges | `BADGES` and its markup |
-| `src/play/Celebration.jsx` | Confetti when a task is completed | `burstConfetti()`, or the simpler `canvas-confetti` |
-| `src/play/QuietXpSummary.jsx` | "You earned 40 XP while you were focused" | New feature |
+| File | What to build |
+|---|---|
+| `src/game/gameLogic.js` | `applyCompletion` and `getLevel`. **Do this first:** XP stays at 0 until it is done |
+| `src/game/gameLogic.test.js` (new) | Tests for XP, levels, streaks and badges |
+| `src/play/StatsPanel.jsx` | XP bar, level and streak |
+| `src/play/BadgeShelf.jsx` | All four badges, showing which are earned and which are locked |
+| `src/play/Celebration.jsx` | Confetti with `canvas-confetti` when a task is completed. Skip it if the user prefers reduced motion |
+| `src/play/QuietXpSummary.jsx` | "You earned 40 XP while you were focused", shown when entering Play with `unseenXp` above 0 |
 
-Also yours: the wireframe for stats and badges, Lighthouse and phone testing, and your report sections in `docs/report/bilal.md`.
+**Suggested order:** game logic with its tests, stats panel, badges, quiet XP message, then confetti.
 
-**Agreed rules:** low / medium / high gives 10 / 20 / 30 XP. Level is `floor(xp / 100) + 1`. The streak counts days in a row with at least one completion. Badges are First Task, 10 Tasks, 3-Day Streak and Level 5. These differ from your earlier version, so tell the group if you want to change them.
+Also yours: a wireframe of the stats and badges in `docs/wireframes/`, Lighthouse and phone testing, and your report sections in `docs/report/bilal.md`.
+
+**Agreed rules:** low / medium / high gives 10 / 20 / 30 XP. Level is `floor(xp / 100) + 1`. The streak counts days in a row with at least one completion. Badges are First Task, 10 Tasks, 3-Day Streak and Level 5. Tell the group if you want to change them.
+
+**Useful tests:** high priority gives 30 XP; 100 XP is level 2; two tasks on one day keep the streak the same; completing on the next day adds 1; missing a day restarts it at 1; a badge is never added twice; `unseenXp` grows only in Calm.
 
 **Tips**
 - `applyCompletion` must return a new object and never change the one it receives. React runs it twice in development to catch this.
