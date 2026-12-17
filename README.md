@@ -28,4 +28,4 @@ npm run build    # production build
 | `src/game/` | XP, levels, streaks, badges | Bilal |
 | `src/play/` | `StatsPanel`, `BadgeShelf`, `Celebration`, `QuietXpSummary` | Bilal |
 
-**Bilal and Zeeshan:** start with [HANDOFF.md](HANDOFF.md). The full plan is in [PLAN.md](PLAN.md).
+**Zeeshan:** start with [HANDOFF.md](HANDOFF.md). The full plan is in [PLAN.md](PLAN.md).
