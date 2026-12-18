@@ -6,6 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="One task list with two moods: Calm and Play." />
     <title>Tasks</title>
+    <script>
+      // Apply the saved mode before the first paint, so reopening in Play never flashes white.
+      try {
+        if (JSON.parse(localStorage.getItem('oel-web.mode')) === 'play') document.documentElement.dataset.mode = 'play'
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

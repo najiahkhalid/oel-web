@@ -147,7 +147,7 @@ Please also leave a short review comment on Bilal's pull request (#2), since you
 
 - [x] Najiah: setup, task logic, Calm mode, wireframe, report draft
 - [x] Bilal: game logic, stats, badges, confetti, tests, wireframe, report draft
-- [ ] Zeeshan: everything above
+- [x] Zeeshan: everything above (pull request `feature/play-mode`)
 - [ ] Najiah: live link on Vercel
 - [ ] Bilal: repeat speed and phone tests on the finished live site
 - [ ] All: combine the report, then the final checklist in PLAN.md, section 8
