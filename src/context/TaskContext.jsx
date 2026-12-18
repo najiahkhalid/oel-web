@@ -10,12 +10,19 @@ export function TaskProvider({ children }) {
   const { mode } = useMode()
   const [data, setData] = useLocalStorage(STORAGE_KEY, taskData.cleanData)
   const [sessionCompletions, setSessionCompletions] = useState(0)
+  const [countedMode, setCountedMode] = useState(mode)
+
+  // Each visit to Calm starts a new count.
+  if (mode !== countedMode) {
+    setCountedMode(mode)
+    setSessionCompletions(0)
+  }
 
   const value = useMemo(
     () => ({
       tasks: data.tasks,
       stats: data.stats,
-      sessionCompletions, // first-time completions since the page was opened
+      sessionCompletions, // first-time completions during this visit to Calm
 
       addTask(title, priority) {
         const task = taskData.createTask(title, priority, Date.now())
@@ -27,7 +34,7 @@ export function TaskProvider({ children }) {
       toggleTask(id) {
         const now = Date.now()
         const task = data.tasks.find((item) => item.id === id)
-        if (task && !task.done && !task.xpAwarded) {
+        if (mode === 'calm' && task && !task.done && !task.xpAwarded) {
           setSessionCompletions((count) => count + 1)
         }
         setData((current) => taskData.toggleTask(current, id, now, mode))

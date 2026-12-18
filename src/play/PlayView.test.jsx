@@ -146,3 +146,24 @@ it('nudges towards Play after 3 completions in Calm, without switching', async (
   expect(toggle.dataset.nudge).toBe('true')
   expect(document.documentElement.dataset.mode).toBe('calm')
 })
+
+it('does not count completions made in Play, and starts again on each visit to Calm', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<App />)
+  const switchTo = async (name) => {
+    await user.click(await screen.findByRole('button', { name: `Switch to ${name} mode` }))
+    return screen.findByRole('button', { name: `Switch to ${name === 'Play' ? 'Calm' : 'Play'} mode` })
+  }
+
+  await user.type(screen.getByLabelText('New task'), 'Calm task{Enter}')
+  await user.click(screen.getByRole('checkbox', { name: 'Calm task' }))
+
+  await switchTo('Play')
+  for (const title of ['One', 'Two', 'Three']) {
+    await addQuest(user, title)
+    await user.click(screen.getByRole('checkbox', { name: title }))
+  }
+
+  const toggle = await switchTo('Calm')
+  expect(toggle.dataset.nudge).toBe('false')
+})
