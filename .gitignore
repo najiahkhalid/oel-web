@@ -26,3 +26,6 @@ dist-ssr
 # Lab handout (not ours to publish)
 Lab 14-*.docx
 ~$*
+
+.vercel
+.env*
