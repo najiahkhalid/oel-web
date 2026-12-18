@@ -3,7 +3,7 @@
 A task list with two modes: **Calm** (light and minimal) and **Play** (dark, animated and gamified). Built for CS344 Web Engineering, Lab 14.
 
 **Team:** Najiah Khalid, Zeeshan Haider, Bilal Ahmad  
-**Built with:** React, Vite, Tailwind CSS
+**Built with:** React, Vite, Tailwind CSS  
 **Live site:** https://oel-web-omega.vercel.app  
 
 ## Run it
